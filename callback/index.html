@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tesla OAuth callback</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 48rem; margin: 2.5rem auto; padding: 0 1.25rem; line-height: 1.5; color: #111; }
+    h1 { font-size: 1.25rem; margin-bottom: 1.5rem; }
+    label { display: block; font-weight: 600; margin: 1.25rem 0 0.4rem; }
+    .value { font-size: 1.35rem; word-break: break-all; background: #f4f4f4; border: 1px solid #ddd; border-radius: 8px; padding: 0.9rem 1rem; min-height: 1.5em; }
+    .code { font-size: 1.75rem; font-weight: 700; letter-spacing: 0.01em; }
+    button { margin-top: 0.6rem; font-size: 1rem; padding: 0.45rem 0.9rem; cursor: pointer; }
+    .empty { color: #888; font-weight: 400; font-size: 1.1rem; }
+    .status { margin-top: 0.4rem; min-height: 1.2em; color: #0a7; font-size: 0.9rem; }
+    .error { color: #b00; margin-top: 1rem; }
+  </style>
+</head>
+<body>
+  <h1>Tesla 認証コード</h1>
+  <p>下の値をコピーして、ボットに渡してください。</p>
+
+  <label for="codeBox">code</label>
+  <div id="codeBox" class="value code empty">（URL に code がありません）</div>
+  <button type="button" id="copyCode" hidden>code をコピー</button>
+  <div id="codeStatus" class="status"></div>
+
+  <label for="urlBox">完全な URL</label>
+  <div id="urlBox" class="value"></div>
+  <button type="button" id="copyUrl">URL をコピー</button>
+  <div id="urlStatus" class="status"></div>
+
+  <p id="err" class="error" hidden></p>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get("code") || "";
+    const error = params.get("error");
+    const errorDesc = params.get("error_description");
+    const fullUrl = window.location.href;
+
+    const codeBox = document.getElementById("codeBox");
+    const urlBox = document.getElementById("urlBox");
+    const copyCode = document.getElementById("copyCode");
+    const copyUrl = document.getElementById("copyUrl");
+    const err = document.getElementById("err");
+
+    urlBox.textContent = fullUrl;
+
+    if (code) {
+      codeBox.textContent = code;
+      codeBox.classList.remove("empty");
+      copyCode.hidden = false;
+    }
+
+    if (error) {
+      err.hidden = false;
+      err.textContent = "エラー: " + error + (errorDesc ? " — " + errorDesc : "");
+    }
+
+    function copy(text, statusEl) {
+      navigator.clipboard.writeText(text).then(function () {
+        statusEl.textContent = "コピーしました";
+        setTimeout(function () { statusEl.textContent = ""; }, 2000);
+      }).catch(function () {
+        statusEl.textContent = "コピーに失敗しました。長押しで選択してください。";
+      });
+    }
+
+    copyCode.addEventListener("click", function () {
+      copy(code, document.getElementById("codeStatus"));
+    });
+    copyUrl.addEventListener("click", function () {
+      copy(fullUrl, document.getElementById("urlStatus"));
+    });
+  </script>
+</body>
+</html>
